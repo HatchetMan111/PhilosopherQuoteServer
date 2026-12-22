@@ -1,0 +1,17 @@
+# Dependencies / Build-Artefakte
+frontend/node_modules/
+frontend/dist/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Lokal geklonter Datensatz (wird vom Installer im Container geladen)
+dataset/
+dataset_commit.txt
+
+# Test-/Laufzeitartefakte
+harness/screenshots/
+*.log
+.env
+*.local

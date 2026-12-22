@@ -1,0 +1,1 @@
+"""Philosopher Quotes – FastAPI-Anwendung."""

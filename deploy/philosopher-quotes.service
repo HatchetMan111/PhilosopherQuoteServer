@@ -1,0 +1,25 @@
+[Unit]
+Description=Philosopher Quotes – mehrsprachige Zitate-Sammlung (FastAPI + React SPA)
+Documentation=https://github.com/HatchetMan111/PhilosopherQuotesProxmox
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=philosopher-quotes
+Group=philosopher-quotes
+WorkingDirectory=/opt/philosopher-quotes
+Environment=PYTHONUNBUFFERED=1
+Environment=PQ_DATA_DIR=/opt/philosopher-quotes/dataset/data
+Environment=PQ_DATASET_COMMIT_FILE=/opt/philosopher-quotes/dataset_commit.txt
+Environment=PQ_DIST_DIR=/opt/philosopher-quotes/frontend/dist
+ExecStart=/opt/philosopher-quotes/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8783 --app-dir /opt/philosopher-quotes
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
