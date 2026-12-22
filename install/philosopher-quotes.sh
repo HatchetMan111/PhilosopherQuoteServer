@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  Philosopher Quotes – Proxmox VE One-Liner Installer (Community-Scripts-Stil)
-#  Repo:   https://github.com/HatchetMan111/PhilosopherQuotesProxmox
+#  Repo:   https://github.com/HatchetMan111/PhilosopherQuoteServer
 #  Zweck:  Erstellt einen unprivilegierten LXC-Container, installiert die
 #          gleichnamige Web-App (FastAPI + React/Vite-SPA, PWA) als eigenen
 #          systemd-Service, lädt den gemeinfreien Zitat-Datensatz von
@@ -35,7 +35,7 @@ APP_NAME="Philosopher Quotes"
 APP_SLUG="philosopher-quotes"
 APP_PORT="8783"
 GH_OWNER="HatchetMan111"
-GH_REPO="PhilosopherQuotesProxmox"
+GH_REPO="PhilosopherQuoteServer"
 REPO_BRANCH="main"
 REPO_URL="https://github.com/${GH_OWNER}/${GH_REPO}.git"
 RAW_INSTALL_URL="https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/${REPO_BRANCH}/install/${APP_SLUG}.sh"

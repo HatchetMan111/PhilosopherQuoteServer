@@ -24,25 +24,25 @@ Community-Scripts-Vorbild gebaut.
 Auf dem Proxmox-Host als `root` (Proxmox-Shell oder `ssh root@<host>`):
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/HatchetMan111/PhilosopherQuotesProxmox/main/install/philosopher-quotes.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/HatchetMan111/PhilosopherQuoteServer/main/install/philosopher-quotes.sh)"
 ```
 
 Nicht-interaktiv (Defaults + Umgebungsvariablen, ideal für Automation):
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/HatchetMan111/PhilosopherQuotesProxmox/main/install/philosopher-quotes.sh)" -- --non-interactive
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/HatchetMan111/PhilosopherQuoteServer/main/install/philosopher-quotes.sh)" -- --non-interactive
 ```
 
 Mit eigenen Werten:
 
 ```bash
-CTID=150 CPU=2 RAM=2048 DISK=8 bash -c "$(curl -fsSL https://raw.githubusercontent.com/HatchetMan111/PhilosopherQuotesProxmox/main/install/philosopher-quotes.sh)" -- --non-interactive
+CTID=150 CPU=2 RAM=2048 DISK=8 bash -c "$(curl -fsSL https://raw.githubusercontent.com/HatchetMan111/PhilosopherQuoteServer/main/install/philosopher-quotes.sh)" -- --non-interactive
 ```
 
 Update einer bestehenden Installation:
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/HatchetMan111/PhilosopherQuotesProxmox/main/install/philosopher-quotes.sh)" -- --update --id <CTID>
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/HatchetMan111/PhilosopherQuoteServer/main/install/philosopher-quotes.sh)" -- --update --id <CTID>
 ```
 
 ## Was der Installer tut
@@ -129,7 +129,7 @@ die Werte bei der Installation.
 ## Update
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/HatchetMan111/PhilosopherQuotesProxmox/main/install/philosopher-quotes.sh)" -- --update --id <CTID>
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/HatchetMan111/PhilosopherQuoteServer/main/install/philosopher-quotes.sh)" -- --update --id <CTID>
 ```
 
 Das Update lädt den neuesten App-Stand aus diesem Repository, aktualisiert den

@@ -1,6 +1,6 @@
 [Unit]
 Description=Philosopher Quotes – mehrsprachige Zitate-Sammlung (FastAPI + React SPA)
-Documentation=https://github.com/HatchetMan111/PhilosopherQuotesProxmox
+Documentation=https://github.com/HatchetMan111/PhilosopherQuoteServer
 After=network-online.target
 Wants=network-online.target
 
