@@ -56,7 +56,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/HatchetMan111/Philosophe
 4. Lädt das Debian-12-Template (`pveam update`, `pveam available`, `pveam download local`).
 5. Erstellt einen **unprivilegierten** LXC-Container mit
    `--features nesting=1,keyctl=1`, `--onboot 1`, `--start 1` und DHCP an `vmbr0`.
-6. Installiert im Container `git`, Python 3 (venv), Node.js/npm und lädt den App-Code aus diesem Repository.
+6. Installiert im Container `git`, Python 3 (venv) sowie Node.js 22 inkl. npm über die offizielle NodeSource-Repository-Quelle und lädt den App-Code aus diesem Repository.
 7. Klont den Zitat-Datensatz von `gmalmeida/philosopher-quotes` (shallow) nach
    `/opt/philosopher-quotes/dataset` und schreibt den Commit nach `dataset_commit.txt`.
 8. Baut das Frontend echt im Container (`npm ci && npm run build`) – inklusive Generierung von `dist/sw.js` – und erstellt die Python-venv (`app/requirements.txt`).
@@ -96,7 +96,7 @@ Umgebungsvariablen: `CTID`, `CPU`, `RAM`, `DISK`, `UNPRIV`, `BRIDGE`, `STATIC_IP
 | Installationspfad | `/opt/philosopher-quotes` |
 | Dienst | `philosopher-quotes.service` (User/Group `philosopher-quotes`, `Restart=always`) |
 | Backend | FastAPI + Uvicorn, `/health` → HTTP 200 JSON |
-| Frontend | React 18 + Vite 5, Produktions-Build in `frontend/dist`, vom Backend ausgeliefert |
+| Frontend | React 18 + Vite 5 (Build mit Node.js 22 von NodeSource), Produktions-Build in `frontend/dist`, vom Backend ausgeliefert |
 | Datensatz | `gmalmeida/philosopher-quotes`, per Shallow-Clone beim Installieren/Update |
 | API | `/api/meta`, `/api/quotes`, `/api/random`, `/api/authors`, `/api/quote/{id}` |
 
@@ -215,7 +215,7 @@ versioniert): `mobile-320-*`, `mobile-390-*`, `desktop-768-*`,
 |---|---|---|
 | API-/SPA-/PWA-Tests | `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -q tests/test_api.py` | **13 passed** |
 | UI/PWA-Playwright | `python3 harness/ui_check.py --base-url http://localhost:8783 --screenshots harness/screenshots` | **823 passed, 0 failed** |
-| Mock-PVE-Harness | `bash harness/run.sh` | **166 passed, 0 failed** (25 Cases) |
+| Mock-PVE-Harness | `bash harness/run.sh` | **169 passed, 0 failed** (25 Cases) |
 | Syntax/Shellcheck | `bash -n install/philosopher-quotes.sh && shellcheck -S warning install/philosopher-quotes.sh` | **OK** |
 | Frontend-Build | `cd frontend && npm ci && npm run build` | **OK** (`dist/sw.js` generiert) |
 
@@ -225,7 +225,7 @@ versioniert): `mobile-320-*`, `mobile-390-*`, `desktop-768-*`,
 
 - `bash -n` und `shellcheck -S warning` für `install/philosopher-quotes.sh` und `harness/run.sh`: sauber.
 - Mock-Harness (`harness/run.sh`) mit gemocktem `pct`/`pvesh`/`pveam`/`pvesm`/`qm`/`curl`:
-  25 Cases, **166 Assertions bestanden**. Abgedeckt: Storage-Auswahl mit
+  25 Cases, **169 Assertions bestanden**. Abgedeckt: Storage-Auswahl mit
   Thin-Pool-Reserve (ProxSmartHome-Szenario → `local`), ausreichender Thin-Pool
   → `local-lvm`, altes Bytes-Format, kein Platz → Abbruch vor `pct create`,
   Template-/Validierungsfehler, belegte CT-/VM-IDs, interaktives Update-Angebot,
@@ -257,7 +257,7 @@ Exit-Codes, Reboot- und Update-Ergebnis sowie UI-/PWA-Ergebnis ergänzt.
 
 - **Thin-Pool-Reserve:** `local-lvm` wird abgelehnt, solange nach der Disk nicht 25 % (min. 5 GB) frei bleiben. Auf ProxSmartHome greift deshalb automatisch `local`. `--storage` erzwingt einen Storage ohne Reserveprüfung.
 - **Kein Platz:** Das Script bricht vor `pct create` ab. Mit `pvesm status --content rootdir` prüfen, aufräumen oder `--disk` anpassen.
-- **Internet im Container:** Installation/Update brauchen Zugang zu Debian-Repos, npm-Registry und GitHub. Ohne DNS/Internet schlägt der Build fehl (Fehlerkette mit Phase/Befehl wird ausgegeben).
+- **Internet im Container:** Installation/Update brauchen Zugang zu Debian-Repos, NodeSource (`deb.nodesource.com`), npm-Registry und GitHub. Ohne DNS/Internet schlägt der Build fehl (Fehlerkette mit Phase/Befehl wird ausgegeben).
 - **Build dauert:** `npm ci && npm run build` läuft im Container; 2 vCPU / 2 GB RAM sind ausreichend, 4 vCPU / 4 GB beschleunigen den Build.
 - **DHCP-IP kann wechseln:** Nach Reboot ggf. neue IP über `pct exec <CTID> -- hostname -I` ermitteln; für feste Adresse `--ip <CIDR> --gw <IP>` oder DHCP-Reservierung nutzen.
 - **Port 8783:** Bei Installation mit statischer IP oder im LAN darauf achten, dass Port 8783 nicht belegt ist.

@@ -395,13 +395,21 @@ wait_for_container() {
 install_app() {
   CURRENT_STAGE="App-Installation"
 
-  msg_info "Installiere Basis-Abhängigkeiten im Container (Python, Node.js, git)"
+  msg_info "Installiere Basis-Abhängigkeiten im Container (Python, Node.js 22, git)"
   local deps_script
   read -r -d '' deps_script <<EOS || true
 set -Eeuo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq curl ca-certificates git python3 python3-venv python3-pip nodejs npm
+apt-get install -y -qq curl ca-certificates gnupg git python3 python3-venv python3-pip
+# Node.js 22 von NodeSource: ein Paket (inkl. npm) statt der vielen Debian-node-*-Pakete.
+install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --batch --yes --dearmor -o /etc/apt/keyrings/nodesource.gpg
+echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_22.x nodistro main" > /etc/apt/sources.list.d/nodesource.list
+apt-get update -qq
+apt-get install -y -qq nodejs
+node --version
+npm --version
 # Repo liegt später im Besitz des Dienstbenutzers; root braucht safe.directory für git.
 git config --system --get-all safe.directory 2>/dev/null | grep -qxF '${INSTALL_DIR}' || git config --system --add safe.directory '${INSTALL_DIR}'
 git config --system --get-all safe.directory 2>/dev/null | grep -qxF '${INSTALL_DIR}/dataset' || git config --system --add safe.directory '${INSTALL_DIR}/dataset'
