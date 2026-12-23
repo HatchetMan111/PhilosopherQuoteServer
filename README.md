@@ -5,6 +5,15 @@ Community-Scripts für **Philosopher Quotes**: eine mehrsprachige, lokal
 gehostete Zitat-Sammlung auf Basis des offenen Datensatzes
 [`gmalmeida/philosopher-quotes`](https://github.com/gmalmeida/philosopher-quotes).
 
+![Vorschaubild der Web-UI von Philosopher Quotes](docs/preview.png)
+
+<details>
+<summary>Mobile Vorschau (390×844)</summary>
+
+![Mobile Vorschau der Philosopher Quotes Web-UI](docs/preview-mobile.png)
+
+</details>
+
 - **4.731 Zitate × 5 Sprachen** (Englisch, Deutsch, Französisch, Portugiesisch, Spanisch) = **23.655 Einträge**
 - **160 Philosoph:innen**, **31 Schulen**, **17 Themen**
 - FastAPI-Backend + React/Vite-Frontend (Produktions-Build, kein Dev-Server) + PWA
@@ -221,7 +230,7 @@ versioniert): `mobile-320-*`, `mobile-390-*`, `desktop-768-*`,
 
 ## Tests & Verifikation
 
-### Lokale Verifikation (2026-12-22)
+### Lokale Verifikation (2026-12-22/23)
 
 - `bash -n` und `shellcheck -S warning` für `install/philosopher-quotes.sh` und `harness/run.sh`: sauber.
 - Mock-Harness (`harness/run.sh`) mit gemocktem `pct`/`pvesh`/`pveam`/`pvesm`/`qm`/`curl`:
@@ -238,9 +247,72 @@ versioniert): `mobile-320-*`, `mobile-390-*`, `desktop-768-*`,
 
 ### Live-Test auf ProxSmartHome (10.120.1.11)
 
-**Status:** ausstehend – wird nach dem Veröffentlichen des GitHub-Repos und dem
-Durchlauf des veröffentlichten One-Liners mit Datum, Commit-SHA, CT-ID, IP,
-Exit-Codes, Reboot- und Update-Ergebnis sowie UI-/PWA-Ergebnis ergänzt.
+**Real auf Proxmox VE 9.1.1 (Kernel 6.17.2-2-pve) getestet am 2026-12-23 auf
+`ProxSmartHome` (`10.120.1.11`, GUI `https://10.120.1.11:8006/`), Commit
+`ec4cb0ca34258dc5a587d56beb626c3ffcea86bc` des veröffentlichten One-Liners
+(SHA-256 `180957d52dedf4556971c0c469adac7660b6833c3acf08ca08250eecec3e70dc`):**
+
+- **Vorflug:** `pvesm status --content rootdir` zeigte `local-lvm` (Thin-Pool)
+  mit zu wenig Reserve für die 25-%-Regel und `local` mit 26,6 GB freiem Platz.
+  Der Installer wählte automatisch `local` und wies auf den Fallback hin.
+- **Installation über den veröffentlichten One-Liner:**
+  `bash -c "$(curl -fsSL https://raw.githubusercontent.com/HatchetMan111/PhilosopherQuoteServer/main/install/philosopher-quotes.sh)" -- --non-interactive`
+  → **Exit 0**, vollständiges Log `/root/pq-install.log` (668 Zeilen), inkl.
+  Template-Download, Node.js 22 von NodeSource, `npm ci && npm run build`,
+  Python-venv, Datensatz-Clone und Service-Verifikation.
+- **Container/Netz:** CT **109** `philosopher-quotes` auf **10.120.1.103:8783**,
+  2 vCPU, 2048 MB RAM, 8 GB Disk auf `local`; `unprivileged: 1`,
+  `onboot: 1`, `features: nesting=1,keyctl=1`,
+  `rootfs: local:109/vm-109-disk-0.raw,size=8G`,
+  `net0: name=eth0,bridge=vmbr0,ip=dhcp,type=veth`.
+- **Dienst/Betrieb:** `systemctl is-active philosopher-quotes` = `active`;
+  Prozess läuft als eigener User `philosopher-quotes` (UID 999, Uvicorn auf
+  `0.0.0.0:8783`), nicht als root.
+- **HTTP-/Health-Checks vom Host:** `/health` = 200
+  (`total_quotes: 23655`, `authors: 160`, Sprachen en/de/fr/pt/es,
+  `dataset_commit: f13907a91c42d47b3fe21b73d2c902dcc525adfe`);
+  `/`, `/explore`, `/about`, `/manifest.webmanifest`, `/sw.js`,
+  `/icons/icon-192.png`, `/icons/icon-512.png`,
+  `/icons/icon-maskable-512.png`, `/icons/apple-touch-icon-180.png`,
+  `/favicon.ico`, `/api/meta` jeweils **200**; Manifest, SW und Icons mit
+  `Cache-Control: no-cache`.
+- **Reboot-Test:** `pct reboot 109` → Service nach 2 Polls wieder `active`,
+  `/health` = 200, `/` = 200, IP unverändert `10.120.1.103`, `onboot: 1` und
+  `unprivileged: 1` weiterhin gesetzt (Script-Exit 0, Log
+  `/tmp/pq-live-reboot.log`).
+- **Update-Test:** derselbe veröffentlichte One-Liner mit
+  `-- --update --id 109 --non-interactive` → **Exit 0** („Update abgeschlossen“,
+  Log `/root/pq-update.log`); Konfiguration unverändert (`unprivileged: 1`,
+  `onboot: 1`, `features: nesting=1,keyctl=1`, 2 vCPU/2048 MB/8 GB auf
+  `local`), Datensatz-Commit unverändert
+  `f13907a91c42d47b3fe21b73d2c902dcc525adfe`, App-Commit
+  `ec4cb0ca34258dc5a587d56beb626c3ffcea86bc`; Service `active`, Health und
+  alle PWA-Endpunkte erneut 200.
+- **Live-UI/PWA-Check:** per SSH-Tunnel
+  `ssh -N -L 127.0.0.1:8783:10.120.1.103:8783 root@10.120.1.11` gegen
+  `http://localhost:8783` (Secure Context für den Service Worker):
+  `python3 harness/ui_check.py --base-url http://localhost:8783 --screenshots /tmp/pq-live-shots`
+  → **823 bestanden, 0 fehlgeschlagen**.
+  Geprüft: alle Routen (`/`, `/explore`, `/authors`, `/favorites`, `/about`),
+  Mobile 320/360/375/390/414/430 px, Tablet/Desktop
+  768/1024/1280/1440/1920 px, Favoriten, Filter/Pagination, Übersetzungs-Modal
+  (5 Sprachen), Autoren-Suche, Sprach-/Theme-Wechsel, `:focus-visible`,
+  Hover nur unter `@media (hover: hover)`, Manifest/Icons/Apple-Touch-Icon,
+  Service Worker aktiv und kontrollierend, versionierter Cache
+  (`philoquotes-8435e5b18b4b`), keine API-Einträge im Cache, Offline-Reload
+  von `/about` rendert die App-Shell. Screenshots bei 320/390/768/1440 px
+  gesichtet.
+- **PWA-Status:** Manifest, Icons (192/512/maskable, Apple 180) und `/sw.js`
+  liefern auch im LAN über `http://10.120.1.103:8783` HTTP 200; vollständiger
+  Service Worker, Offline-Betrieb und Chrome-Install-Prompt sind wegen der
+  Secure-Context-Regel nur über `https://…` oder `http://localhost` (SSH-Tunnel)
+  verfügbar. Im LAN-HTTP funktionieren Manifest, Icons und iOS-Web-Clip.
+  Details siehe Abschnitt „PWA & HTTPS“.
+- **Vorschaubilder:** `docs/preview.png` (1440×900) und
+  `docs/preview-mobile.png` (390×844) wurden direkt gegen die Live-Instanz
+  über den SSH-Tunnel aufgenommen und sind oben im README eingebunden.
+- Die Live-Instanz **CT 109** läuft nach dem Test weiter; Entfernen bei Bedarf
+  mit `pct stop 109 && pct destroy 109 --purge`.
 
 ## Sicherheit & Datenschutz
 
@@ -273,6 +345,8 @@ install/philosopher-quotes.sh   Proxmox-One-Liner-Installer
 deploy/philosopher-quotes.service systemd-Unit
 app/                            FastAPI-Backend (dataset.py, main.py, requirements.txt)
 frontend/                       React 18 + Vite 5 Frontend (src, public, scripts/generate-sw.mjs)
+docs/preview.png                Vorschaubild der Web-UI (1440×900)
+docs/preview-mobile.png         Mobiles Vorschaubild (390×844)
 tests/test_api.py               Pytest-API-/SPA-/PWA-Tests
 harness/run.sh                  Mock-PVE-Harness (25 Cases)
 harness/ui_check.py             Playwright Mobile-/Desktop-/PWA-Check
